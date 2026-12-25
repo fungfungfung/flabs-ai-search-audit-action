@@ -1,0 +1,42 @@
+name: 'F Labs AI Search & llms.txt Auditor'
+description: 'Audit /llms.txt, AI crawler robots.txt permissions (GPTBot, ClaudeBot, PerplexityBot), sitemap.xml, and JSON-LD/OG tags in CI/CD.'
+author: 'F Labs'
+branding:
+  icon: 'search'
+  color: 'purple'
+
+inputs:
+  url:
+    description: 'Public website URL to audit (e.g., https://example.com)'
+    required: true
+  min-score:
+    description: 'Minimum AI Search Readiness score (0-100) before failing (when fail-on-error is true)'
+    required: false
+    default: '60'
+  fail-on-error:
+    description: 'Fail the workflow step if score is below min-score (true/false)'
+    required: false
+    default: 'false'
+
+outputs:
+  score:
+    description: 'Computed AI Search Readiness score (0-100)'
+    value: ${{ steps.audit.outputs.score }}
+  grade:
+    description: 'Letter grade (A-F)'
+    value: ${{ steps.audit.outputs.grade }}
+  has-llms-txt:
+    description: 'Whether a valid /llms.txt file was found (true/false)'
+    value: ${{ steps.audit.outputs.has-llms-txt }}
+
+runs:
+  using: 'composite'
+  steps:
+    - name: Run F Labs AI Search Audit
+      id: audit
+      shell: bash
+      env:
+        INPUT_URL: ${{ inputs.url }}
+        INPUT_MIN_SCORE: ${{ inputs.min-score }}
+        INPUT_FAIL_ON_ERROR: ${{ inputs.fail-on-error }}
+      run: python3 "${{ github.action_path }}/audit_action.py"
